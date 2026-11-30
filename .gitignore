@@ -1,0 +1,5 @@
+node_modules/
+test-out/
+*.pptx
+*.pdf
+package-lock.json

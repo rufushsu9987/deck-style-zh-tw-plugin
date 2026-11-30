@@ -1,0 +1,50 @@
+// 冒煙測試（Windows、Mac、Linux 都能跑）：
+//   1. 範例簡報：15 頁、版面檢查零警告（每頁有講稿、淺色頁有結論條、沒有超框）
+//   2. 範例複製到別的資料夾，用 DECK_STYLE_HOME 指回 skill，仍然能產生
+//   3. page-patterns.md 的每個程式片段各放一頁，確認都能執行
+//   4. 有裝 playwright 時，把 art_specs.js 複製到別處跑一次插圖流程
+//   node tests/build_all.js <輸出資料夾>
+const path = require("path"), fs = require("fs"), os = require("os"), { execFileSync } = require("child_process");
+const SK = path.join(__dirname, "..", "skills", "deck-style-zh-tw");
+const out = path.resolve(process.argv[2] || "test-out"); fs.mkdirSync(out, { recursive: true });
+const run = (args, env = {}, cwd) => execFileSync(process.execPath, args, { stdio: "inherit", cwd, env: Object.assign({}, process.env, env) });
+let failed = 0;
+const step = (name, fn) => { try { fn(); console.log("✓", name); } catch (e) { failed++; console.error("✗", name, "—", e.message.split("\n")[0]); } };
+
+step("範例簡報（strict）", () => run([path.join(SK, "templates", "example_deck.js"), path.join(out, "example.pptx")], { DECK_STRICT: "1" }));
+
+step("範例複製到別的資料夾", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "deck-copy-"));
+  fs.copyFileSync(path.join(SK, "templates", "example_deck.js"), path.join(tmp, "build_deck.js"));
+  run([path.join(tmp, "build_deck.js"), path.join(out, "copied.pptx")], { DECK_STYLE_HOME: SK, DECK_STRICT: "1" }, tmp);
+});
+
+step("頁型片段", () => {
+  const { makeDeck, C } = require(path.join(SK, "scripts", "lib.js"));
+  const md = fs.readFileSync(path.join(SK, "references", "page-patterns.md"), "utf8");
+  const blocks = [...md.matchAll(/## (片段 \d+：[^\n]+)\n\n```js\n([\s\S]*?)```/g)];
+  if (blocks.length < 10) throw new Error(`只找到 ${blocks.length} 個片段`);
+  const D = makeDeck({ title: "頁型測試", foot: "頁型測試" });
+  D.lint.notes = false; D.lint.takeaway = false;          // 片段只示範圖，不檢查講稿與結論條
+  const API = Object.keys(D).filter((k) => typeof D[k] === "function" && /^[a-zA-Z]+$/.test(k));
+  blocks.forEach(([, name, code]) => D.page((n) => {
+    const s = D.head(n, { kicker: name, title: `{${name}}`, sub: "references/page-patterns.md" });
+    new Function("s", "D", "C", `const { ${API.join(", ")} } = D;\n${code}`)(s, D, C);
+  }));
+  D.build(path.join(out, "patterns.pptx")).catch((e) => { failed++; console.error("✗ 頁型片段 —", e.message); });
+});
+
+let hasPW = true;
+try { require.resolve("playwright", { paths: [path.join(SK, "scripts"), ...(process.env.NODE_PATH || "").split(path.delimiter).filter(Boolean)] }); } catch { hasPW = false; }
+if (hasPW) step("插圖流程（複製到別處）", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "deck-art-"));
+  fs.copyFileSync(path.join(SK, "templates", "art_specs.js"), path.join(tmp, "art_specs.js"));
+  run([path.join(SK, "scripts", "render_html.js"), "art_specs.js", path.join(tmp, "art")], {}, tmp);
+  const n = fs.readdirSync(path.join(tmp, "art")).filter((f) => f.endsWith(".png")).length;
+  if (n !== 10) throw new Error(`插圖應有 10 張，實際 ${n} 張`);
+});
+else console.log("－ 插圖流程：沒有裝 playwright，略過");
+
+process.on("exit", () => {
+  if (!fs.existsSync(path.join(out, "patterns.pptx"))) { failed++; console.error("✗ patterns.pptx 沒有產生"); }
+  if (failed) { console.error(`${failed} 項失敗`); process.exitCode = 1; } else console.log("全部通過"); });

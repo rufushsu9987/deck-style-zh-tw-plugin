@@ -1,0 +1,16 @@
+{
+  "name": "deck-style-zh-tw-scripts",
+  "private": true,
+  "description": "deck-style-zh-tw 版型函式庫的相依套件；在這個資料夾執行 npm install",
+  "dependencies": {
+    "pptxgenjs": "^4.0.1",
+    "jszip": "^3.10.2"
+  },
+  "optionalDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-icons": "^5.4.0",
+    "sharp": "^0.34.0",
+    "playwright": "^1.49.0"
+  }
+}

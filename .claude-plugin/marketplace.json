@@ -1,0 +1,14 @@
+{
+  "name": "deck-style-zh-tw",
+  "owner": { "name": "Rufus Hsu", "url": "https://github.com/rufushsu9987" },
+  "metadata": { "description": "deck-style-zh-tw：繁體中文三色簡報版型 plugin" },
+  "plugins": [
+    {
+      "name": "deck-style-zh-tw",
+      "source": "./",
+      "description": "用固定三色版型產生繁體中文 PowerPoint 簡報（版型函式庫、圖示、範例、頁型目錄）",
+      "version": "1.2.0",
+      "category": "productivity"
+    }
+  ]
+}
