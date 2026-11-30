@@ -28,7 +28,7 @@ tests/build_all.js       冒煙測試：產生範例與所有頁型
 在 Claude Code：
 
 ```
-/plugin marketplace add <這個資料夾或 GitHub repo>
+/plugin marketplace add rufushsu9987/deck-style-zh-tw-plugin
 /plugin install deck-style-zh-tw@deck-style-zh-tw
 ```
 
