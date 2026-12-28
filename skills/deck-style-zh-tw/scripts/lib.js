@@ -45,8 +45,9 @@ function makeDeck({ title, foot = "", author = "", chips = null, artDir = null, 
   ] });
 
   const D = { pres, C, FONT, MONO, W, H, slides: [], section: "開場", chipsDef: chips, artDir, iconDir, nav: null,
+    // boxes＝方塊頁（只有卡片、表格、直線）太多時提醒；seq、gantt、圖表、圖片與 figures.js 的構圖都算「有圖」
     // 版面檢查：notes＝每頁要有講稿、takeaway＝淺色內容頁要有頁底結論條；strict 或環境變數 DECK_STRICT=1 時有問題就中止
-    lint: { notes: true, takeaway: true, strict: process.env.DECK_STRICT === "1" }, warnings: [], cur: {} };
+    lint: { notes: true, takeaway: true, boxes: true, strict: process.env.DECK_STRICT === "1" }, warnings: [], cur: {} };
   D.warn = (msg) => D.warnings.push(`p.${D.n || "?"}：${msg}`);
   D.sec = (t) => { D.section = t; D.pendingSection = t; };
   // 每頁先登記成函式，最後一次產生，才知道總頁數
@@ -59,13 +60,16 @@ function makeDeck({ title, foot = "", author = "", chips = null, artDir = null, 
   };
   D.build = async (file) => {
     D.total = D.slides.length;
+    const kinds = [];
     D.slides.forEach((it, i) => {
       if (it.newSec) pres.addSection({ title: it.section });
       D.n = i + 1; D.cur = {};
       it.fn(i + 1, it.section);
       if (D.lint.notes && D.cur.slide && !D.cur.notes) D.warn("沒有講稿（s.addNotes）");
       if (D.lint.takeaway && D.cur.kind === "content" && !D.cur.takeaway) D.warn("淺色內容頁沒有頁底結論條（takeaway）");
+      if (D.cur.kind === "content") kinds.push([i + 1, !!D.cur.figure]); else kinds.push([i + 1, true, true]);
     });
+    if (D.lint.boxes) boxLint(kinds);
     if (D.warnings.length) {
       console.warn(`⚠ 版面檢查 ${D.warnings.length} 項（估算值，請轉 PDF 確認）：\n  ` + D.warnings.join("\n  "));
       if (D.lint.strict) throw new Error(`版面檢查有 ${D.warnings.length} 項問題（strict 模式）`);
@@ -74,6 +78,15 @@ function makeDeck({ title, foot = "", author = "", chips = null, artDir = null, 
     await writeTheme(file, themeName || title);
     return file;
   };
+  // 方塊頁檢查：連續三頁都是方塊，或內容頁有六成以上是方塊，就提醒換構圖
+  function boxLint(kinds) {
+    let run = [];
+    const flush = () => { if (run.length >= 3) D.warnings.push(`p.${run[0]}–${run[run.length - 1]}：連續 ${run.length} 頁只有方塊或表格，挑一頁改用構圖元件（見 references/compositions.md）`); run = []; };
+    kinds.forEach(([n, fig]) => { if (fig) flush(); else run.push(n); });
+    flush();
+    const body = kinds.filter((k) => !k[2]), plain = body.filter((k) => !k[1]);
+    if (body.length >= 5 && plain.length / body.length >= 0.6) D.warnings.push(`整份：${body.length} 頁內容有 ${plain.length} 頁只有方塊或表格（p.${plain.map((k) => k[0]).join("、")}），請換掉一部分`);
+  }
   Object.assign(D, helpers(D));
   return D;
 }
@@ -304,6 +317,7 @@ function helpers(D) {
   };
   function imgSize(name) { const b = fs.readFileSync(imgPath(name)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }
   function img(s, name, x, y, w, h, o = {}) {
+    D.cur.figure = true;
     if (h == null) { const [pw, ph] = imgSize(name); h = w * ph / pw; }
     if (o.frame !== false) rect(s, x - 0.02, y - 0.02, w + 0.04, h + 0.04, "FFFFFF", o.line || C.line, { lw: 0.75, shadow: o.shadow });
     s.addImage({ path: imgPath(name), x, y, w, h, altText: o.alt || name });
@@ -457,6 +471,7 @@ function helpers(D) {
   }
   // 時序圖：actors = [["名稱", "副標", 顏色]]；msgs = [[from, to, "文字", { dash, color }]]，from/to 為 actors 索引
   function seq(s, x, y, w, h, actors, msgs, o = {}) {
+    D.cur.figure = true;
     const n = actors.length, aw = (w - 0.1 * (n - 1)) / n, hh = 0.46, cx = (i) => x + i * (aw + 0.1) + aw / 2;
     actors.forEach(([t, sub, col], i) => {
       box(s, x + i * (aw + 0.1), y, aw, hh, sub ? t + "\n" + sub : t, { fill: col || C.navy, line: col || C.navy, color: "FFFFFF", bold: true, fs: 9, round: 0.04, margin: 1 });
@@ -478,6 +493,7 @@ function helpers(D) {
   }
   // 雷達圖（PowerPoint 原生圖表，可在 PowerPoint 裡改數字）：series = [{ name, values, color }]
   function radar(s, x, y, w, h, labels, series, o = {}) {
+    D.cur.figure = true;
     s.addChart(pres.ChartType.radar, series.map((r) => ({ name: r.name, labels, values: r.values })), {
       x, y, w, h, radarStyle: o.filled ? "filled" : "marker", chartColors: series.map((r) => r.color || C.blue),
       showLegend: o.legend !== false, legendPos: "b", legendFontSize: 9, legendFontFace: FONT, legendColor: C.ink,
@@ -488,6 +504,7 @@ function helpers(D) {
   }
   // 長條圖（原生）：values 一組；o.horizontal 改橫條
   function bars(s, x, y, w, h, labels, values, o = {}) {
+    D.cur.figure = true;
     s.addChart(pres.ChartType.bar, [{ name: o.name || "數值", labels, values }], {
       x, y, w, h, barDir: o.horizontal ? "bar" : "col", chartColors: o.colors || [C.blue], showValue: true, dataLabelPosition: "outEnd",
       dataLabelFontSize: 9, dataLabelColor: C.navy, dataLabelFontFace: FONT, dataLabelFormatCode: o.format || "General", showLegend: false,
@@ -497,6 +514,7 @@ function helpers(D) {
   }
   // 甘特圖：cols = ["11月", "12月", ...]；rows = [["工作", [[開始欄, 結束欄(不含), "標籤", 顏色], ...]]]
   function gantt(s, x, y, w, h, cols, rows, o = {}) {
+    D.cur.figure = true;
     const lw = o.labelW || 2.0, cw = (w - lw) / cols.length, rh = Math.min(0.42, (h - 0.6) / rows.length), bottom = y + 0.34 + rows.length * rh;
     cols.forEach((c, i) => {
       box(s, x + lw + i * cw, y, cw - 0.03, 0.3, c, { fill: C.navy, line: C.navy, color: "FFFFFF", bold: true, fs: 9, margin: 0 });
@@ -539,7 +557,8 @@ function helpers(D) {
       seg(s, x, yy + rh - 0.04, x + w, yy + rh - 0.04, C.line, 0.75);
     });
   }
-  return { T, rect, seg, arrow, runs, chips, chip, head, card, term, table, note, badge, deny, box, cover, dark, img, imgSize, icon, iconBox, cap, howto,
+  const fig = require("./figures.js")(D, { T, seg, icon, runs, track, fitSize, strW });
+  return { ...fig, T, rect, seg, arrow, runs, chips, chip, head, card, term, table, note, badge, deny, box, cover, dark, img, imgSize, icon, iconBox, cap, howto,
     textW, pill, pills, marks, miniFlow, mark, optionCard, storyCard, lanes, chipBox, verdict, takeaway, stat, seq, radar, bars, gantt, panel, numbered };
 }
 

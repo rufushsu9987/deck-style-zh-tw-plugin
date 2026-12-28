@@ -14,7 +14,7 @@ const D = makeDeck({ title: "版型範例：客服中心導入 AI 助理評估",
   artDir: path.join(SKILL, "templates", "art"),
   chips: [{ id: "L1", color: "8A97AA" }, { id: "L2", color: C.orange }, { id: "L3", color: C.purple }, { id: "L4", color: C.blue }, { id: "L5", color: C.green }] });
 const { T, rect, seg, arrow, head, card, term, table, note, badge, deny, box, cover, dark, iconBox, cap, howto,
-  pill, pills, marks, miniFlow, mark, optionCard, storyCard, lanes, chipBox, verdict, takeaway, stat, seq, radar, bars, gantt, panel, numbered } = D;
+  pill, pills, marks, miniFlow, mark, optionCard, storyCard, lanes, chipBox, verdict, takeaway, stat, seq, radar, bars, gantt, panel, numbered, road } = D;
 const X = 0.56, CW = 12.21;
 const LAYER = { L1: "8A97AA", L2: C.orange, L3: C.purple, L4: C.blue, L5: C.green };
 
@@ -33,37 +33,12 @@ D.page((n) => {
   s.addNotes("今天這份是客服中心導入 AI 助理的評估。先講結論：建議選混合方案，先找一組試點八週。接下來大約二十分鐘，依序看痛點、方案、架構和時程，最後請大家做三個決定。");
 });
 
-// ── 2 簡報地圖 ──
+// ── 2 簡報地圖（構圖元件 road；其他構圖見 example_figures.js） ──
 D.page((n) => {
-  const s = head(n, { kicker: "簡報地圖", title: "四段看完，就能決定{選哪個方案}與試點日期", sub: "卡片下方的色塊是這一段涉及的層；之後每頁右上角都有同樣的標示。", on: "all" });
-  const S = [["01", "為什麼要做", "六個痛點、導入前後", "痛點", "LuFlag", ["L1", "L2"], [["", "查資料要切五個系統"], ["", "夜間排隊、新人上手慢"], ["", "四格對照：導入前後"]]],
-    ["02", "有哪些選擇", "三個方案、能力雷達、評分", "方案", "LuScanSearch", ["L2", "L3", "L4"], [["", "A 買現成、B 自建、C 混合"], ["", "五層各接哪些元件"], ["", "八個面向打分"]]],
-    ["03", "怎麼接起來", "五層架構、一通對話的時序", "架構", "LuLayers", "all", [["", "十個步驟的資料流"], ["", "12 條介面與模式"], ["", "三條資料邊界"]]],
-    ["04", "什麼時候做完", "時程、指標、建議", "時程", "LuClock", ["L4", "L5"], [["", "四個可量測指標"], ["", "三階段六個月"], ["", "試點前五項檢查"]]]];
-  const w = (CW - 0.36) / 4;
-  S.forEach(([no, t, d, sec, ic, on, items], i) => {
-    const x = X + i * (w + 0.12);
-    card(s, x, 1.62, w, 3.3, { top: C.blue });
-    T(s, no, x + 0.16, 1.76, 1, 0.5, { fontSize: 26, bold: true, color: C.blue, valign: "middle" });
-    iconBox(s, ic, x + w - 0.6, 1.8, 0.44, "blue");
-    T(s, t, x + 0.16, 2.32, w - 0.3, 0.3, { fontSize: 13.5, bold: true, color: C.navy });
-    T(s, d, x + 0.16, 2.64, w - 0.3, 0.3, { fontSize: 10.5, color: C.grey });
-    marks(s, x + 0.16, 3.0, w - 0.3, 1.0, items, { fs: 10 });
-    T(s, D.range(sec), x + 0.16, 4.12, 1.4, 0.26, { fontSize: 10.5, bold: true, color: C.dim });
-    D.chips(s, x + 0.16, 4.48, on, { w: 0.4, h: 0.22 });
-  });
-  // 下：決策時間軸
-  T(s, "這份簡報要支援的三個決定", X, 5.12, 6, 0.28, { fontSize: 12, bold: true, color: C.navy });
-  [["12/05", "選方案", "A／B／C 擇一"], ["12/19", "核預算", "第一階段範圍"], ["01/09", "定上線日", "試點組別與指標"]].forEach(([d, t, sub], i) => {
-    const x = X + i * 4.1;
-    pill(s, x, 5.5, d, { color: i === 0 ? C.orange : C.navy, w: 0.7, h: 0.3, fs: 10 });
-    T(s, t, x + 0.8, 5.46, 1.4, 0.36, { fontSize: 12, bold: true, color: C.navy, valign: "middle" });
-    T(s, sub, x + 2.0, 5.46, 1.9, 0.36, { fontSize: 10, color: C.grey, valign: "middle" });
-    if (i < 2) arrow(s, x + 3.6, 5.65, x + 4.05, 5.65, C.navy, 1.25);
-  });
-  seg(s, X, 5.98, X + CW, 5.98, C.line, 0.75);
-  takeaway(s, "今天要決定：", "方案、預算、試點日期三件事；後面四段都在回答其中一件。", { color: C.blue, tint: C.blueTint });
-  s.addNotes("整份分四段：為什麼要做、三個方案怎麼比、怎麼接到現有系統、時程和指標。卡片下面的色塊是這一段會動到的層，之後每頁右上角也有同樣的標示。今天要決定的三件事，日期都在下面這條時間軸上。");
+  const s = head(n, { kicker: "簡報地圖", title: "四段看完，就能決定{選哪個方案}與試點日期", sub: "一條路四站，每站標出頁碼；右上角的色塊是這一頁涉及的層。", on: "all" });
+  road(s, [["痛點", "為什麼要做", "六個痛點，導入前後對照"], ["方案", "有哪些選擇", "三個方案、八個面向打分"], ["架構", "怎麼接起來", "一通對話的時序與資料邊界"], ["時程", "什麼時候做完", "指標、路線圖、試點前檢查"]].map(([sec, t, d]) => [D.range(sec), t, d]));
+  takeaway(s, "今天要決定：", "12/05 選方案、12/19 核預算、01/09 定上線日；後面四段都在回答這三件事。", { color: C.blue, tint: C.blueTint });
+  s.addNotes("整份分四段：為什麼要做、三個方案怎麼比、怎麼接到現有系統、時程和指標。每個圖釘上面寫著頁碼，想先看哪一段可以直接翻過去。今天要決定三件事：選方案、核預算、定上線日，日期寫在最下面。");
 });
 
 // ── 3 六個痛點 ──
