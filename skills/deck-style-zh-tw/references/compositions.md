@@ -70,28 +70,6 @@
 - 沒給 `art` 也沒給 `image` 時，自動用章節名稱（`D.sec`）畫一條路；`art: false` 只放文字；`image` 放自己的 PNG。
 - 封面用過的構圖，內容頁第一次出現時最好換一種，或刻意呼應（例如結論頁再回到同一座山）。
 
-### 3D 算圖封面
-
-想要更有質感（玻璃、發光的框、光束、地板倒影）時，用 Blender 算一張 3D 場景當背景，`cover(n, { …, render })` 把標題與標籤疊成 PowerPoint 文字。範例在 `templates/example_covers3d.js`。
-
-| 整份簡報的重點 | spec.json | 內建背景 |
-|---|---|---|
-| 逐關檢查、兩種做法比較 | `{ "kind": "gates", "stages": 2–6 關, "against": 0–5 個對照的門框（`""` 不標字） }` | `gates`：4 關＋1 個門框標籤 |
-| 分層架構、平台 | `{ "kind": "stack", "layers": 2–6 層，由上到下 }` | `stack`：4 層 |
-| 整合、一個中心連到多方 | `{ "kind": "core", "nodes": 3–7, "center" }` | `core`：6 個＋中心 |
-| 績效、成長 | `{ "kind": "bars", "points": [["7 月", 320]] 3–8, "unit" }` | 無，柱高要照真的數字算 |
-| 目標、成熟度 | `{ "kind": "steps", "levels": 2–5，最後是目標 }` | `steps`：4 階 |
-| 反覆的流程 | `{ "kind": "ring", "steps": 3–6, "center" }` | `ring`：4 步＋中心 |
-| 多個來源整併成一份 | `{ "kind": "prism", "sources": 2–6, "to" }` | `prism`：4 個＋結果 |
-
-1. **數量剛好和內建背景一樣**：不用裝 Blender，直接寫 `render: "gates", labels: ["需求", "任務", "程式", "測試", "核准"]`。`labels` 依上表的順序，標題性的字（中心、結果、門框）放最後；不要的填 `""`。
-2. **數量不同，或要用 `bars`**：先把 spec 存成 JSON，再算圖。
-   - `python scripts/render_cover.py spec.json cover3d.png`，需要 `pip install bpy`（約 400 MB；bpy 5.2 要 Python 3.13）；或已裝 Blender 時用 `blender -b -P scripts/render_cover.py -- spec.json cover3d.png`。
-   - 先加 `--draft` 看構圖，幾秒就好；正式版沒有顯示卡時要幾分鐘。
-   - 然後寫 `render: "cover3d.png"`。同名的 `cover3d.labels.json` 記著標籤位置，要和圖放在一起。
-3. **能改與不能改的**：標題、副標、標籤、頁尾都是文字，可以在 PowerPoint 直接改。玻璃、光、顏色、物件數量是圖片，要改就得重新算圖。需要在 PowerPoint 裡改圖形時，用上面的 `art`。
-4. **左側只放標題、一句副標、一行 `meta`**。不要在標題底下疊「色條＋小標＋一句話」的區塊，和場景搶畫面。要比較兩件事，用副標一句話帶過：`sub: "一個看{內容對不對得上}，一個看{流程有沒有照走}"`，第一個 `{}` 是藍字、第二個是橘字，正好對應藍色玻璃與橘色門框。
-
 ## 目錄裡沒有的：自己畫
 
 目錄是起點，不是限制。內容像鑰匙孔、像樹、像接力賽，就用畫筆畫出來。座標都是投影片上的英吋。
