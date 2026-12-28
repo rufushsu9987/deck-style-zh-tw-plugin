@@ -1,6 +1,7 @@
 // 冒煙測試（Windows、Mac、Linux 都能跑）：
 //   1. 範例簡報：15 頁、版面檢查零警告（每頁有講稿、淺色頁有結論條、沒有超框）
 //      構圖範例：12 種構圖各一頁，同樣零警告
+//      封面範例：10 種主視覺各一頁，同樣零警告
 //   2. 範例複製到別的資料夾，用 DECK_STYLE_HOME 指回 skill，仍然能產生
 //   3. page-patterns.md 的每個程式片段各放一頁，確認都能執行
 //   4. 有裝 playwright 時，把 art_specs.js 複製到別處跑一次插圖流程
@@ -15,6 +16,21 @@ const step = (name, fn) => { try { fn(); console.log("✓", name); } catch (e) {
 step("範例簡報（strict）", () => run([path.join(SK, "templates", "example_deck.js"), path.join(out, "example.pptx")], { DECK_STRICT: "1" }));
 
 step("構圖範例（strict）", () => run([path.join(SK, "templates", "example_figures.js"), path.join(out, "figures.pptx")], { DECK_STRICT: "1" }));
+
+step("封面範例（strict）", () => run([path.join(SK, "templates", "example_covers.js"), path.join(out, "covers.pptx")], { DECK_STRICT: "1" }));
+
+step("封面：預設用章節名稱、art: false 只放文字", () => {
+  const { makeDeck } = require(path.join(SK, "scripts", "lib.js"));
+  const texts = (o) => {
+    const D = makeDeck({ title: "t" }); let s; D.lint.notes = false;
+    D.page((n) => { s = D.cover(n, Object.assign({ title: "標題" }, o)); });
+    ["A 安裝", "B 設定"].forEach((t) => { D.sec(t); D.page((n) => D.dark(n, t)); });
+    D.build(path.join(out, "cover-tmp.pptx")).catch(() => {});
+    return JSON.stringify(s._slideObjects);
+  };
+  if (!/安裝/.test(texts({}))) throw new Error("預設封面沒有章節名稱");
+  if (/安裝/.test(texts({ art: false }))) throw new Error("art: false 仍然畫了圖");
+});
 
 step("範例複製到別的資料夾", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "deck-copy-"));

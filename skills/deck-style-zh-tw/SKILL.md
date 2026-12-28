@@ -29,6 +29,8 @@ allowed-tools:
 | `templates/example_deck.js` | 15 頁範例，每頁都填滿；新簡報從這裡複製 |
 | `scripts/figures.js` | 構圖元件與自由畫筆（曲線、環、任意 SVG 路徑），全部是可編輯的原生圖形 |
 | `templates/example_figures.js` | 12 頁構圖範例，每種構圖一頁 |
+| `scripts/covers.js` | 10 種封面主視覺，圖上的字取自簡報內容 |
+| `templates/example_covers.js` | 10 種封面範例 |
 | `templates/art/` | 範例用的插圖（痛點 6 張、導入後 4 張、封面） |
 | `templates/art_specs.js` | 插圖的規格；改對話與螢幕內容後重跑即可產生自己的插圖 |
 | `scripts/scene.js` | 漫畫插圖產生器（人物＋螢幕＋對話框，HTML） |
@@ -38,7 +40,7 @@ allowed-tools:
 | `references/qa-checklist.md` | 交付前逐頁檢查清單 |
 | `assets/icons/` | 46 個 lucide 圖示 × 11 種版型色 PNG |
 | `scripts/make_icons.js` | 產生其他圖示 |
-| `scripts/cover_stack.js` | 產生封面右側的等角堆疊主視覺 |
+| `scripts/cover_stack.js` | 把等角堆疊輸出成 PNG（需要圖檔時才用；封面直接用 `art: { kind: "stack" }`） |
 | `scripts/render_html.js` | 把 HTML 畫成 PNG（畫面示意、插圖），需要 Playwright |
 | `scripts/need.js` | 缺套件時印出安裝指令 |
 
@@ -54,7 +56,7 @@ allowed-tools:
 
 1. **確認內容來源與對象**：這份簡報給誰看、要他們做什麼決定或學會什麼、報告多久（大約每頁 1–2 分鐘）。內容只用使用者提供或實際查證過的事實；沒驗證過的不寫，也不寫「尚未驗證」的章節。
 2. **讀 `references/style-guide.md`**，再看 `references/compositions.md` 選構圖；沒有合適的，才到 `references/page-patterns.md` 挑卡片、圖表類頁型。
-3. **先列大綱**：章節（`D.sec`）→ 每頁一句結論式標題，後面註明「這件事像什麼、用哪種構圖」。相鄰兩頁不要用同一種圖，方塊與表格頁不要連續三頁。
+3. **先列大綱**：章節（`D.sec`）→ 每頁一句結論式標題，後面註明「這件事像什麼、用哪種構圖」。相鄰兩頁不要用同一種圖，方塊與表格頁不要連續三頁。最後決定封面：整份最重要的關係是什麼，就選對應的 `art`（見 `compositions.md`「封面」），不要沿用範例的封面。
 4. **複製 `templates/example_deck.js`** 到工作資料夾，把開頭的 `SKILL` 改成 `<skill>` 的絕對路徑（或執行時設定環境變數 `DECK_STYLE_HOME`），`artDir` 改成自己插圖的資料夾，逐頁改寫。範例的數字都是虛構的，一個都不要留。Windows 路徑在 JS 字串裡要寫成 `/` 或 `\\`。
 5. **插圖（需要時）**：複製 `templates/art_specs.js`，改每一格的對話（`say`）與螢幕內容，`node scripts/render_html.js art_specs.js <輸出資料夾>` 產生 PNG，`makeDeck({ artDir })` 指向那個資料夾。需要 Playwright。
 6. **產生**：`node build_deck.js 輸出.pptx`。`D.build()` 會自動寫入主題色，並印出版面警告（文字可能超出框、最後一行只剩一個字、超出內容區、沒有講稿、沒有結論條、方塊頁太多），全部處理掉再往下。
@@ -100,6 +102,6 @@ await D.build("out.pptx");
 `seq` 時序圖、`radar` 雷達圖、`bars` 長條圖、`gantt` 甘特圖、`panel` 漫畫格、`numbered` 編號清單。
 
 `head()` 的參數：`kicker` 分類小標、`kc` 小標顏色（每一章用一個固定顏色）、`title`、`sub`、`on` 右上亮起哪些分類標籤（`"all"` 或 `["L1","L2"]`）。
-`howto()` 的小標參數叫 `k`，其他同 `head()`。`cover()` 的參數見範例第 1 頁：`org`、`title`（`\n` 分兩行）、`sub`、`en`、`tags`、`meta`、`image`、`logo`。
+`howto()` 的小標參數叫 `k`，其他同 `head()`。`cover()` 的參數見範例第 1 頁：`org`、`title`（`\n` 分兩行）、`sub`、`en`、`tags`、`meta`、`art`（跟著內容的主視覺）、`image`（自己的 PNG）、`logo`。
 
 畫布 13.333 × 7.5 英吋；內容區 x 0.56–12.77、y 1.6–6.35；頁底結論條 y 6.45–6.85；y 7.0 以下是頁尾。

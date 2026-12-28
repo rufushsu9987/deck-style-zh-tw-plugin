@@ -67,7 +67,7 @@ module.exports = function figures(D, base) {
   // 圓
   function disc(s, cx, cy, r, fill, o = {}) {
     used();
-    s.addShape(S.OVAL, { x: cx - r, y: cy - (o.ry ?? r), w: 2 * r, h: 2 * (o.ry ?? r), fill: fill ? { color: fill, transparency: o.tr || 0 } : { type: "none" }, line: { color: o.line || fill || C.line, width: o.line ? o.lw ?? 1 : 0, dashType: o.dash || "solid" } });
+    s.addShape(S.OVAL, { x: cx - r, y: cy - (o.ry ?? r), w: 2 * r, h: 2 * (o.ry ?? r), fill: fill ? { color: fill, transparency: o.tr || 0 } : { type: "none" }, ...(o.line ? { line: { color: o.line, width: o.lw ?? 1, dashType: o.dash || "solid" } } : {}) });
   }
   // 圓形編號或短字
   function dot(s, cx, cy, r, t, fill = C.navy, o = {}) {
@@ -121,8 +121,8 @@ module.exports = function figures(D, base) {
     shape(s, [[x, y], [x - z * 0.35, y - z * 0.6, x - z, cy + z * 0.65, x - z, cy], [x - z, cy - k, x - k, cy - z, x, cy - z], [x + k, cy - z, x + z, cy - k, x + z, cy], [x + z, cy + z * 0.65, x + z * 0.35, y - z * 0.6, x, y], "Z"], color, { line: "FFFFFF", lw: 1.25 });
     T(s, String(t), x - z, cy - z, 2 * z, 2 * z, { fontSize: Math.round(z * 46), bold: true, color: "FFFFFF", align: "center", valign: "middle", lint: false });
   }
-  function flag(s, x, y, color = C.orange, h = 0.5) {
-    seg(s, x, y - h, x, y, C.navy, 1.75);
+  function flag(s, x, y, color = C.orange, h = 0.5, pole = C.navy) {
+    seg(s, x, y - h, x, y, pole, 1.75);
     shape(s, [[x, y - h], [x + h * 0.25, y - h - 0.05, x + h * 0.4, y - h + 0.1, x + h * 0.75, y - h + 0.03], [x + h * 0.75, y - h * 0.55], [x + h * 0.4, y - h * 0.48, x + h * 0.25, y - h * 0.65, x, y - h * 0.56], "Z"], color);
   }
 

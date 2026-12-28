@@ -270,17 +270,23 @@ function helpers(D) {
     s.addText(t, { x, y, w, h, fontSize: o.fs || 11, bold: o.bold ?? false, color: o.color || C.ink, align: o.align || "center", valign: o.valign || "middle", margin: o.margin ?? 4, fontFace: o.font || FONT,
       fill: { color: o.fill || "FFFFFF" }, line: { color: o.line || C.line, width: o.lw ?? 0.75, dashType: o.dash || "solid" }, shape: o.round ? S.ROUNDED_RECTANGLE : S.RECTANGLE, rectRadius: o.round || 0, lineSpacingMultiple: 1.05 });
   }
-  // 封面：深藍底，左文右圖。title 用 \n 分兩行（第二行淺藍）；image 給 PNG 路徑（可省略）
+  // 封面：深藍底。title 用 \n 分兩行（第二行淺藍）
+  //   art：跟著內容走的主視覺 { kind, … }，見 covers.js；右側型是左文右圖，橫幅型是上文下圖
+  //   image：自己的 PNG（放右側）；兩者都沒給時用章節名稱畫一條路；art: false 只放文字
   function cover(n, o) {
     const s = track(pres.addSlide({ masterName: "DARK", sectionTitle: D.slides[n - 1].section }), "cover");
-    const LW = o.image ? 7.3 : 10.5;
-    rect(s, 1.04, 1.12, 0.5, 0.05, C.amber, C.amber, { lw: 0 });
-    if (o.org) T(s, o.org, 1.04, 1.24, LW, 0.3, { fontSize: 12.5, color: C.mist, valign: "middle" });
+    const art = o.art === false || o.image ? null : o.art || coverArt.autoArt();
+    const wide = art && coverArt.layoutOf(art) === "wide", side = o.image || (art && !wide);
+    if (art) coverArt.draw(s, art);                    // 先畫圖，文字疊在上面
+    const LW = side ? 6.6 : 10.5, TW = side ? 7.0 : 11.1, dy = wide ? -0.62 : 0;
+    rect(s, 1.04, 1.12 + dy, 0.5, 0.05, C.amber, C.amber, { lw: 0 });
+    if (o.org) T(s, o.org, 1.04, 1.24 + dy, wide ? 5 : LW, 0.3, { fontSize: 12.5, color: C.mist, valign: "middle" });
     const [ta, tb] = String(o.title).split("\n");
-    T(s, tb ? [{ text: ta, options: { color: "FFFFFF", breakLine: true } }, { text: tb, options: { color: C.sky } }] : [{ text: ta, options: { color: "FFFFFF" } }], 1.04, 1.7, LW + 0.6, 1.6, { fontSize: fitSize([ta, tb || ""], LW + 0.6, 40, 28), bold: true, valign: "middle", lineSpacingMultiple: 1.05, lint: false });
-    if (o.sub) T(s, o.sub, 1.04, 3.42, LW, 0.42, { fontSize: 18, bold: true, color: "FFFFFF", valign: "middle" });
-    if (o.en) T(s, o.en, 1.04, 3.86, LW, 0.5, { fontSize: 11, italic: true, color: C.mist, valign: "top" });
-    let x = 1.04, y = 4.55;
+    const ty = wide ? 0.98 : 1.7, th = wide ? (tb ? 1.4 : 0.8) : 1.6, sy = wide ? ty + th + 0.08 : 3.42;
+    T(s, tb ? [{ text: ta, options: { color: "FFFFFF", breakLine: true } }, { text: tb, options: { color: C.sky } }] : [{ text: ta, options: { color: "FFFFFF" } }], 1.04, ty, TW, th, { fontSize: fitSize([ta, tb || ""], TW, wide ? 36 : 40, 26), bold: true, valign: "middle", lineSpacingMultiple: 1.05, lint: false });
+    if (o.sub) T(s, o.sub, 1.04, sy, LW, 0.42, { fontSize: fitSize([o.sub], LW, wide ? 16 : 18, 13), bold: true, color: "FFFFFF", valign: "middle", lint: false });
+    if (o.en) T(s, o.en, 1.04, sy + 0.44, LW, wide ? 0.28 : 0.5, { fontSize: 11, italic: true, color: C.mist, valign: "top" });
+    let x = 1.04, y = wide ? sy + (o.en ? 0.8 : 0.52) : 4.55;
     (o.tags || []).forEach((t, i) => {
       const w = 0.3 + [...t].reduce((a, ch) => a + (ch.charCodeAt(0) > 0x2000 ? 0.16 : 0.085), 0);
       if (x + w > 1.04 + LW) { x = 1.04; y += 0.44; }
@@ -289,11 +295,14 @@ function helpers(D) {
         fill: { color: hi ? "3A3420" : C.deep }, line: { color: hi ? "E39A2A" : "34507A", width: 0.75 }, shape: S.ROUNDED_RECTANGLE, rectRadius: 0.05 });
       x += w + 0.1;
     });
-    seg(s, 1.04, 5.72, 1.04 + LW, 5.72, "34476A", 0.75);
-    (o.meta || []).slice(0, 2).forEach(([a, b], i) =>
-      T(s, [{ text: a + "　", options: { bold: true, color: "FFFFFF" } }, { text: b, options: { color: C.mist } }], 1.04, 5.85 + i * 0.57, LW, 0.5, { fontSize: 11.5, valign: "top" }));
+    const meta = (o.meta || []).slice(0, 2), mr = ([a, b]) => [{ text: a + "　", options: { bold: true, color: "FFFFFF" } }, { text: b, options: { color: C.mist } }];
+    if (wide) meta.forEach((m, i) => T(s, mr(m), 6.3, 0.46 + i * 0.27, 6.45, 0.26, { fontSize: 10.5, align: "right", valign: "middle" }));
+    else {
+      seg(s, 1.04, 5.72, 1.04 + LW, 5.72, "34476A", 0.75);
+      meta.forEach((m, i) => T(s, mr(m), 1.04, 5.85 + i * 0.57, LW, 0.5, { fontSize: 11.5, valign: "top" }));
+    }
     if (o.image) s.addImage({ path: imgPath(o.image), x: 8.45, y: 1.0, w: 4.5, h: 4.5, altText: o.imageAlt || "封面主視覺" });
-    if (o.logo) T(s, o.logo, 8.45, 5.72, 4.5, 0.3, { fontSize: 12, bold: true, color: C.mist, align: "center", charSpacing: 1 });
+    if (o.logo && !wide) T(s, o.logo, 8.45, o.image ? 5.72 : 6.62, 4.5, 0.3, { fontSize: 12, bold: true, color: C.mist, align: "center", charSpacing: 1 });
     return s;
   }
   // 深色頁（章節頁、結論頁）
@@ -558,6 +567,7 @@ function helpers(D) {
     });
   }
   const fig = require("./figures.js")(D, { T, seg, icon, runs, track, fitSize, strW });
+  const coverArt = require("./covers.js")(D, { T, seg, icon, strW }, fig);
   return { ...fig, T, rect, seg, arrow, runs, chips, chip, head, card, term, table, note, badge, deny, box, cover, dark, img, imgSize, icon, iconBox, cap, howto,
     textW, pill, pills, marks, miniFlow, mark, optionCard, storyCard, lanes, chipBox, verdict, takeaway, stat, seq, radar, bars, gantt, panel, numbered };
 }
