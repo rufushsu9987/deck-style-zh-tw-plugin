@@ -54,10 +54,10 @@
 | 整份簡報的重點 | `cover(n, { …, art })` 的 `art` | 版面 |
 |---|---|---|
 | 分層架構、平台 | `{ kind: "stack", layers: [2–6 層，由上到下] }` | 左文右圖 |
-| 整合、一個中心連到多方 | `{ kind: "hub", center, nodes: [3–7] }` | 左文右圖 |
+| 整合、一個中心連到多方 | `{ kind: "hub", center, icon, nodes: [["名稱", "圖示"]] 3–7 }`（圖示可省略，有放比較好看） | 左文右圖 |
 | 持續改善、反覆的流程 | `{ kind: "cycle", steps: [3–6], center }` | 左文右圖 |
 | 揭露問題、隱藏成本 | `{ kind: "iceberg", top, under: [1–4] }` | 左文右圖 |
-| 一個數字就是結論 | `{ kind: "number", big, unit, pct: 0–1 可省略 }` | 左文右圖 |
+| 一個數字就是結論 | `{ kind: "number", big, unit, icon, pct: 0–1 可省略 }`；給 `pct` 時 100 個光點亮起對應點數 | 左文右圖 |
 | 時程、教學、章節旅程 | `{ kind: "road", stops: [2–6] }` | 上文下圖 |
 | 目標、策略、成熟度 | `{ kind: "peak", levels: [2–5，最後是山頂] }` | 上文下圖 |
 | 轉型、導入、遷移 | `{ kind: "bridge", from, to, works: [1–5] 可省略 }` | 上文下圖 |

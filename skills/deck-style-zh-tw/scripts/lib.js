@@ -567,7 +567,7 @@ function helpers(D) {
     });
   }
   const fig = require("./figures.js")(D, { T, seg, icon, runs, track, fitSize, strW });
-  const coverArt = require("./covers.js")(D, { T, seg, strW }, fig);
+  const coverArt = require("./covers.js")(D, { T, seg, icon, strW }, fig);
   return { ...fig, T, rect, seg, arrow, runs, chips, chip, head, card, term, table, note, badge, deny, box, cover, dark, img, imgSize, icon, iconBox, cap, howto,
     textW, pill, pills, marks, miniFlow, mark, optionCard, storyCard, lanes, chipBox, verdict, takeaway, stat, seq, radar, bars, gantt, panel, numbered };
 }

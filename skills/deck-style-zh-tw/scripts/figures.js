@@ -67,7 +67,7 @@ module.exports = function figures(D, base) {
   // 圓
   function disc(s, cx, cy, r, fill, o = {}) {
     used();
-    s.addShape(S.OVAL, { x: cx - r, y: cy - (o.ry ?? r), w: 2 * r, h: 2 * (o.ry ?? r), fill: fill ? { color: fill, transparency: o.tr || 0 } : { type: "none" }, line: { color: o.line || fill || C.line, width: o.line ? o.lw ?? 1 : 0, dashType: o.dash || "solid" } });
+    s.addShape(S.OVAL, { x: cx - r, y: cy - (o.ry ?? r), w: 2 * r, h: 2 * (o.ry ?? r), fill: fill ? { color: fill, transparency: o.tr || 0 } : { type: "none" }, ...(o.line ? { line: { color: o.line, width: o.lw ?? 1, dashType: o.dash || "solid" } } : {}) });
   }
   // 圓形編號或短字
   function dot(s, cx, cy, r, t, fill = C.navy, o = {}) {

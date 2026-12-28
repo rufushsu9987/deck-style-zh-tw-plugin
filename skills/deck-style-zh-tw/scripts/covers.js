@@ -4,7 +4,7 @@
 // 橫幅型（上文下圖）：road 旅程、peak 登頂、bridge 轉換、trend 成長、merge 匯流
 // 每種要給的資料見各函式上方；全部是 PowerPoint 原生圖形，畫在深藍底上。
 module.exports = function covers(D, base, fig) {
-  const { C, W, H } = D, { T, seg, strW } = base;
+  const { C, W, H } = D, { T, seg, icon, strW } = base;
   const { shape, poly, disc, spline, ribbon, curve, ringSeg, pin, flag } = fig;
   const WHITE = "FFFFFF", FAR = "1D2D49", MID = "24395C", LINE = "34507A";
   const lerp = (a, b, t) => a + (b - a) * t, rad = (d) => (d * Math.PI) / 180;
@@ -18,7 +18,6 @@ module.exports = function covers(D, base, fig) {
     return T(s, t, x, y, w, o.h || 0.3, Object.assign({ bold: true, color: WHITE, valign: "middle", align: "center" }, o, { fontSize: wide > w ? Math.max(9.5, Math.floor(base * w / wide * 2) / 2) : base }));
   };
   const CX = 10.52, CY = 3.72;                    // 右側型的圖心
-  const halo = (s) => { disc(s, CX, CY, 2.75, FAR); disc(s, CX, CY, 2.1, "213455"); };
 
   const RIGHT = {
     // 分層架構、平台、技術堆疊。layers：由上到下的層名
@@ -36,13 +35,38 @@ module.exports = function covers(D, base, fig) {
         tag(s, L[i], r + 0.32, ly - 0.15, 1.1, { align: "left" });
       }
     },
-    // 整合、生態系、一個主題連到多個對象。center、nodes
+    // 整合、生態系、一個主題連到多個對象。center、nodes（"名稱" 或 ["名稱", "圖示"]）、icon（中心圖示，可省略）
+    // 像行星系：對象在兩圈傾斜的軌道上，大小與遠近錯開；光帶旋入中心，代表資料往中心匯集
     hub(s, a) {
-      const N = list("hub", "nodes", a.nodes, 3, 7), n = N.length, R = 1.95, P = N.map((_, i) => { const g = rad(-90 + (i * 360) / n); return [CX + R * Math.cos(g), CY + R * Math.sin(g)]; });
-      disc(s, CX, CY, 2.75, FAR);
-      P.forEach(([x, y], i) => { const [p, q] = P[(i + 1) % n]; seg(s, x, y, p, q, LINE, 1); seg(s, CX, CY, x, y, C.sky, 2); });
-      P.forEach(([x, y], i) => { const r = n > 5 ? 0.52 : 0.6; disc(s, x, y, r, i === 0 ? C.orange : i % 2 ? C.blue : C.green, { line: C.navy, lw: 3 }); tag(s, N[i], x - r + 0.06, y - 0.25, 2 * r - 0.12, { h: 0.5 }); });
-      disc(s, CX, CY, 0.88, WHITE); tag(s, a.center, CX - 0.76, CY - 0.4, 1.52, { h: 0.8, fs: 18, color: C.navy });
+      const N = (Array.isArray(a.nodes) ? a.nodes : []).map((e) => (Array.isArray(e) ? e : [e])), n = N.length, cx = 10.3, cy = 3.2, TILT = -24;
+      list("hub", "nodes", a.nodes, 3, 7);
+      const at = (k, deg) => { const g = rad(deg), x = 2.36 * k * Math.cos(g), y = 2.1 * k * Math.sin(g), c = Math.cos(rad(TILT)), q = Math.sin(rad(TILT)); return [cx + x * c - y * q, cy + x * q + y * c]; };
+      const arc = (k, a1, a2) => Array.from({ length: 37 }, (_, i) => at(k, lerp(a1, a2, i / 36)));
+      // 星點與軌道：後半圈暗、前半圈亮，看得出前後
+      for (let i = 0; i < 34; i++) { const x = 7.7 + ((i * 0.618034) % 1) * 5.5, y = 0.35 + ((i * 0.754878) % 1) * 6.7; disc(s, x, y, 0.012 + (i % 4) * 0.007, i % 5 ? "3F5A85" : C.sky); }
+      const land = (y0, y1, y2, col, o) => poly(s, [...spline([[0.22, y0], [3.4, lerp(y0, y1, 0.62)], [6.8, y1], [10.2, lerp(y1, y2, 0.38)], [W, y2]]), [W, H], [0.22, H]], col, o);
+      land(7.02, 6.42, 6.5, C.sky, { tr: 88 }); land(7.12, 6.53, 6.61, C.sky, { tr: 72 }); land(7.2, 6.61, 6.69, C.blue); land(7.26, 6.67, 6.75, MID); land(7.45, 7.05, 7.12, FAR);
+      [[1.02, 82], [0.78, 72], [0.55, 58]].forEach(([k, tr]) => poly(s, arc(k, 0, 360), "2A4D80", { tr }));
+      [1.02, 0.72].forEach((k) => { shape(s, arc(k, 180, 360), null, { line: "3A5580", lw: 1, dash: "dash" }); shape(s, arc(k, 0, 180), null, { line: C.purple, lw: 1.5 }); });
+      const PAL = [C.orange, C.blue, C.sky, C.purple, "2F7FD0", C.orange, C.blue], RAD = [0.52, 0.4, 0.46, 0.38, 0.5, 0.42, 0.4];
+      const P = N.map((_, i) => { const k = i % 2 ? 0.76 : 1.02, deg = -78 + (i * 360) / n; return { k, deg, c: at(k, deg), r: RAD[i] * (n > 5 ? 0.92 : 1), col: PAL[i] }; });
+      // 旋入中心的光帶與沿途的資料點
+      P.forEach(({ k, deg, col }) => {
+        const L = Array.from({ length: 22 }, (_, i) => at(lerp(k, 0.2, i / 21), deg + 62 * (i / 21)));
+        ribbon(s, L, [0.05, 0.34], col, { tr: 45 });
+        [9, 12, 15].forEach((q) => disc(s, L[q][0], L[q][1], 0.03 + q * 0.0016, WHITE));
+      });
+      // 中心球體：外暈、本體、偏左上的亮面
+      disc(s, cx, cy, 1.16, C.sky, { tr: 82 }); disc(s, cx, cy, 1.0, C.sky, { tr: 65 });
+      disc(s, cx, cy, 0.86, "17598F"); disc(s, cx - 0.05, cy - 0.05, 0.79, C.blue); disc(s, cx - 0.14, cy - 0.15, 0.62, "3C8AD6", { tr: 35 });
+      if (a.icon) icon(s, a.icon, cx - 0.2, cy - 0.58, 0.4, "white");
+      tag(s, a.center, cx - 0.76, cy - (a.icon ? 0.16 : 0.4), 1.52, { h: a.icon ? 0.6 : 0.8, fs: a.icon ? 15 : 18 });
+      P.forEach(({ c: [x, y], r, col }, i) => {
+        const [t, ic] = N[i];
+        disc(s, x, y, r + 0.1, col, { tr: 72 }); disc(s, x, y, r, col); disc(s, x - r * 0.1, y - r * 0.12, r * 0.8, WHITE, { tr: 86 });
+        if (ic) { icon(s, ic, x - r * 0.52, y - r * 0.52, r * 1.04, "white"); tag(s, t, x - 0.7, y + r + 0.09, 1.4, { fs: 12.5, h: 0.26 }); }
+        else tag(s, t, x - r + 0.04, y - 0.25, 2 * r - 0.08, { h: 0.5 });
+      });
     },
     // 持續改善、反覆進行。steps、center
     cycle(s, a) {
@@ -69,15 +93,28 @@ module.exports = function covers(D, base, fig) {
       const st = Math.min(0.55, 1.9 / U.length), y0 = wl + 1.2 - (st * U.length) / 2;
       U.forEach((t, i) => tag(s, t, X(-1.1), y0 + i * st, 2.2, { fs: 15, h: st, color: i === 0 ? C.amber : WHITE }));
     },
-    // 一個數字就是主題。big、unit；pct（0–1，可省略）有給才畫成比例弧
+    // 一個數字就是主題。big、unit、icon（可省略）；pct（0–1，可省略）有給時，100 個光點亮起對應的點數
     number(s, a) {
       if (a.big == null) throw new Error("封面 number 需要 big（簡報裡真的有的數字）");
       if (a.pct != null && !(a.pct > 0 && a.pct <= 1)) throw new Error("封面 number 的 pct 要在 0–1 之間");
-      halo(s);
-      if (a.pct != null) { ringSeg(s, CX, CY, 2.3, 2.62, -90, 269.9, MID); ringSeg(s, CX, CY, 2.3, 2.62, -90, -90 + 359.9 * a.pct, C.orange); }
-      else ringSeg(s, CX, CY, 2.5, 2.62, -90, 269.9, C.blue);
-      T(s, String(a.big), CX - 2.1, CY - 1.05, 4.2, 1.6, { fontSize: Math.min(88, Math.floor(3.7 / strW(a.big, 1, true))), bold: true, color: WHITE, align: "center", valign: "middle", lint: false });
-      if (a.unit) tag(s, a.unit, CX - 1.6, CY + 0.6, 3.2, { fs: 16, h: 0.4, color: C.amber });
+      const cx = 10.4, cy = 3.2, n = 100, r0 = 1.52, r1 = 2.72, lit = a.pct == null ? n : Math.round(a.pct * n);
+      // 滿版山脊當地平線，光點像升起的太陽
+      poly(s, [[0.22, 6.35], [1.6, 5.75], [2.9, 6.2], [4.6, 5.45], [6.2, 6.1], [7.6, 5.7], [8.9, 6.2], [10.6, 5.95], [12.1, 6.2], [W, 5.75], [W, H], [0.22, H]], FAR);
+      poly(s, [[0.22, 6.85], [2.2, 6.55], [4.2, 6.85], [6.6, 6.3], [8.2, 6.6], [10.2, 6.25], [11.8, 6.5], [W, 6.2], [W, H], [0.22, H]], MID);
+      poly(s, [...spline([[0.22, 7.25], [3, 7.1], [6.5, 7.2], [10, 6.95], [W, 7.05]]), [W, H], [0.22, H]], C.blue);
+      disc(s, cx, cy, 2.6, "2A4D80", { tr: 82 }); disc(s, cx, cy, 2.05, "2A4D80", { tr: 68 }); disc(s, cx, cy, 1.42, "24508A", { tr: 40 });
+      // 向日葵式排列；依角度排序後從 12 點鐘方向順時針點亮，仍讀得出比例
+      const P = Array.from({ length: n }, (_, i) => { const f = (i + 0.5) / n, r = Math.sqrt(lerp(r0 * r0, r1 * r1, f)), g = (i * 137.508) % 360; return { r, f, g, x: cx + r * Math.sin(rad(g)), y: cy - r * Math.cos(rad(g)) }; }).sort((p, q) => p.g - q.g);
+      const mix = (p, q, k) => [0, 2, 4].map((i) => Math.round(lerp(parseInt(p.slice(i, i + 2), 16), parseInt(q.slice(i, i + 2), 16), k)).toString(16).padStart(2, "0")).join("").toUpperCase();
+      P.forEach((d, i) => {
+        const on = i < lit, z = lerp(0.075, 0.14, d.f), k = i / Math.max(1, lit - 1);
+        if (on && i % 3 === 0) disc(s, d.x, d.y, z * 1.75, C.orange, { tr: 80 });
+        disc(s, d.x, d.y, on ? z : z * 0.72, on ? mix(C.orange, C.amber, k) : "35517F");
+      });
+      if (a.icon) icon(s, a.icon, cx - 0.24, cy - 1.12, 0.48, "white");
+      T(s, String(a.big), cx - 1.55, cy - 0.68, 3.1, 1.3, { fontSize: Math.min(76, Math.floor(2.45 / strW(a.big, 1, true))), bold: true, color: WHITE, align: "center", valign: "middle", lint: false });
+      if (a.unit) tag(s, a.unit, cx - 1.05, cy + 0.6, 2.1, { fs: 16, h: 0.36, color: C.amber });
+      if (a.pct != null) T(s, "每一點代表 1%", cx - 1.5, 6.62, 3, 0.26, { fontSize: 10.5, color: C.mist, align: "center", valign: "middle" });
     },
   };
 
