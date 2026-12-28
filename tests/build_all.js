@@ -1,7 +1,7 @@
 // 冒煙測試（Windows、Mac、Linux 都能跑）：
 //   1. 範例簡報：15 頁、版面檢查零警告（每頁有講稿、淺色頁有結論條、沒有超框）
 //      構圖範例：12 種構圖各一頁，同樣零警告
-//      封面範例：10 種主視覺各一頁，同樣零警告
+//      封面範例：10 種主視覺各一頁，同樣零警告；3D 封面用內建背景（不需要 Blender）
 //   2. 範例複製到別的資料夾，用 DECK_STYLE_HOME 指回 skill，仍然能產生
 //   3. page-patterns.md 的每個程式片段各放一頁，確認都能執行
 //   4. 有裝 playwright 時，把 art_specs.js 複製到別處跑一次插圖流程
@@ -18,6 +18,20 @@ step("範例簡報（strict）", () => run([path.join(SK, "templates", "example_
 step("構圖範例（strict）", () => run([path.join(SK, "templates", "example_figures.js"), path.join(out, "figures.pptx")], { DECK_STRICT: "1" }));
 
 step("封面範例（strict）", () => run([path.join(SK, "templates", "example_covers.js"), path.join(out, "covers.pptx")], { DECK_STRICT: "1" }));
+
+step("3D 封面範例（strict）", () => run([path.join(SK, "templates", "example_covers3d.js"), path.join(out, "covers3d.pptx")], { DECK_STRICT: "1" }));
+
+step("3D 封面：標籤可換、數量不對會報錯", () => {
+  const { makeDeck } = require(path.join(SK, "scripts", "lib.js"));
+  const D = makeDeck({ title: "t" }); let s; D.lint.notes = false;
+  D.page((n) => { s = D.cover(n, { title: "標題", sub: "看{甲}也看{乙}", render: "stack", labels: ["一層", "二層", "三層", ""] }); });
+  D.build(path.join(out, "cover3d-tmp.pptx")).catch(() => {});
+  const j = JSON.stringify(s._slideObjects);
+  if (!/三層/.test(j) || /[{}](甲|乙)|入口/.test(j)) throw new Error("標籤或副標沒有換好");
+  const B = makeDeck({ title: "t" }); B.page((n) => B.cover(n, { title: "標題", render: "stack", labels: ["一層"] }));
+  const bad = (m) => { failed++; console.error("✗ 3D 封面：標籤數量不對應該報錯 —", m); };
+  B.build(path.join(out, "cover3d-bad.pptx")).then(() => bad("沒有報錯"), (e) => { if (!/4 個位置/.test(e.message)) bad(e.message); });
+});
 
 step("封面：預設用章節名稱、art: false 只放文字", () => {
   const { makeDeck } = require(path.join(SK, "scripts", "lib.js"));
