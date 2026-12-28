@@ -1,0 +1,37 @@
+{
+ "kind": "stack",
+ "labels": [
+  {
+   "text": "入口",
+   "x": 0.9302,
+   "y": 0.2094,
+   "scale": 0.969,
+   "tone": "orange",
+   "align": "left"
+  },
+  {
+   "text": "服務",
+   "x": 0.9202,
+   "y": 0.388,
+   "scale": 0.942,
+   "tone": "white",
+   "align": "left"
+  },
+  {
+   "text": "資料",
+   "x": 0.9108,
+   "y": 0.557,
+   "scale": 0.917,
+   "tone": "white",
+   "align": "left"
+  },
+  {
+   "text": "維運",
+   "x": 0.9019,
+   "y": 0.7171,
+   "scale": 0.893,
+   "tone": "white",
+   "align": "left"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "kind": "steps",
+ "labels": [
+  {
+   "text": "能查",
+   "x": 0.5267,
+   "y": 0.8484,
+   "scale": 0.794,
+   "tone": "white",
+   "align": "center"
+  },
+  {
+   "text": "能借",
+   "x": 0.6533,
+   "y": 0.731,
+   "scale": 0.747,
+   "tone": "white",
+   "align": "center"
+  },
+  {
+   "text": "能帶路",
+   "x": 0.7659,
+   "y": 0.6265,
+   "scale": 0.706,
+   "tone": "white",
+   "align": "center"
+  },
+  {
+   "text": "能推薦",
+   "x": 0.8343,
+   "y": 0.12,
+   "scale": 0.869,
+   "tone": "orange",
+   "align": "center"
+  }
+ ]
+}
