@@ -28,7 +28,8 @@ D.page((n) => {
     en: "Evaluating AI assistants for the contact center — pains, options, layers and roadmap",
     tags: ["痛點", "方案比較", "分層架構", "流程", "時程", "建議方案"],
     meta: [["範圍", "客服前台、知識庫、工單與報表；不含電話系統更換"], ["版本", "範例（內容與數字皆為虛構）　│　2026 年 11 月"]],
-    image: "cover", logo: "CONTACT CENTER · AI",
+    art: { kind: "stack", layers: ["入口", "助理", "知識", "系統", "管理"] },   // 這份在講五層架構，所以封面用堆疊；其他見 example_covers.js
+    logo: "CONTACT CENTER · AI",
   });
   s.addNotes("今天這份是客服中心導入 AI 助理的評估。先講結論：建議選混合方案，先找一組試點八週。接下來大約二十分鐘，依序看痛點、方案、架構和時程，最後請大家做三個決定。");
 });

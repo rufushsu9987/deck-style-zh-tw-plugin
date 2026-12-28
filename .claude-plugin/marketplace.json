@@ -7,7 +7,7 @@
       "name": "deck-style-zh-tw",
       "source": "./",
       "description": "用固定三色版型產生繁體中文 PowerPoint 簡報（版型函式庫、圖示、範例、頁型目錄）",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "category": "productivity"
     }
   ]

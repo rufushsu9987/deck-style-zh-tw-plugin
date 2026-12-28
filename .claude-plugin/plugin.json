@@ -1,6 +1,6 @@
 {
   "name": "deck-style-zh-tw",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "繁體中文簡報版型：深藍、藍、橘三色，結論式標題、章節導覽、12 種構圖（路、拱、冰山、登山、漏斗…）、終端機畫面與操作步驟頁；內附 pptxgenjs 版型函式庫、圖示、範例簡報與頁型目錄。",
   "author": { "name": "Rufus Hsu", "url": "https://github.com/rufushsu9987" },
   "license": "MIT",

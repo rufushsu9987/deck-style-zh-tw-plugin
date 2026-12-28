@@ -13,12 +13,14 @@ skills/deck-style-zh-tw/
   scripts/lib.js         版型函式庫（pptxgenjs）
   scripts/figures.js     12 種構圖元件與自由畫筆（路、拱、冰山、登山、漏斗…）
   scripts/make_icons.js  產生其他 lucide 圖示
-  scripts/cover_stack.js 產生封面的等角堆疊主視覺
+  scripts/covers.js      10 種封面主視覺，跟著簡報內容選
+  scripts/cover_stack.js 把等角堆疊輸出成 PNG
   scripts/render_html.js HTML 轉 PNG（畫面示意、插圖用，需要 Playwright）
   scripts/need.js        缺套件時印出安裝指令
   scripts/scene.js       漫畫插圖產生器（人物＋螢幕＋對話框）
   templates/example_deck.js  15 頁範例，每頁都排滿（方案卡、泳道、時序圖、雷達、甘特、漫畫…）
   templates/example_figures.js  12 頁構圖範例
+  templates/example_covers.js  10 種封面範例
   templates/art/         範例插圖；art_specs.js 是插圖規格
   references/            風格指南、構圖目錄、頁型目錄（10 個程式片段）、交付前檢查清單
   assets/icons/          46 個圖示 × 11 種版型色
@@ -50,7 +52,7 @@ cd ../../..
 node tests/build_all.js test-out
 ```
 
-會產生 `test-out/example.pptx`（15 頁，版面檢查零警告）、`test-out/figures.pptx`（12 頁構圖）、`test-out/patterns.pptx`（10 頁），並測試範例複製到別的資料夾後能不能跑；有裝 Playwright 時也會跑一次插圖流程。
+會產生 `test-out/example.pptx`（15 頁，版面檢查零警告）、`test-out/figures.pptx`（12 頁構圖）、`test-out/covers.pptx`（10 種封面）、`test-out/patterns.pptx`（10 頁），並測試範例複製到別的資料夾後能不能跑；有裝 Playwright 時也會跑一次插圖流程。
 
 ## 搭配
 
