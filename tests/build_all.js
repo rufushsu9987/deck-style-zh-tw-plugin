@@ -1,5 +1,6 @@
 // 冒煙測試（Windows、Mac、Linux 都能跑）：
 //   1. 範例簡報：15 頁、版面檢查零警告（每頁有講稿、淺色頁有結論條、沒有超框）
+//      構圖範例：12 種構圖各一頁，同樣零警告
 //   2. 範例複製到別的資料夾，用 DECK_STYLE_HOME 指回 skill，仍然能產生
 //   3. page-patterns.md 的每個程式片段各放一頁，確認都能執行
 //   4. 有裝 playwright 時，把 art_specs.js 複製到別處跑一次插圖流程
@@ -13,6 +14,8 @@ const step = (name, fn) => { try { fn(); console.log("✓", name); } catch (e) {
 
 step("範例簡報（strict）", () => run([path.join(SK, "templates", "example_deck.js"), path.join(out, "example.pptx")], { DECK_STRICT: "1" }));
 
+step("構圖範例（strict）", () => run([path.join(SK, "templates", "example_figures.js"), path.join(out, "figures.pptx")], { DECK_STRICT: "1" }));
+
 step("範例複製到別的資料夾", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "deck-copy-"));
   fs.copyFileSync(path.join(SK, "templates", "example_deck.js"), path.join(tmp, "build_deck.js"));
@@ -25,13 +28,28 @@ step("頁型片段", () => {
   const blocks = [...md.matchAll(/## (片段 \d+：[^\n]+)\n\n```js\n([\s\S]*?)```/g)];
   if (blocks.length < 10) throw new Error(`只找到 ${blocks.length} 個片段`);
   const D = makeDeck({ title: "頁型測試", foot: "頁型測試" });
-  D.lint.notes = false; D.lint.takeaway = false;          // 片段只示範圖，不檢查講稿與結論條
+  D.lint.notes = false; D.lint.takeaway = false; D.lint.boxes = false;          // 片段只示範圖，不檢查講稿與結論條
   const API = Object.keys(D).filter((k) => typeof D[k] === "function" && /^[a-zA-Z]+$/.test(k));
   blocks.forEach(([, name, code]) => D.page((n) => {
     const s = D.head(n, { kicker: name, title: `{${name}}`, sub: "references/page-patterns.md" });
     new Function("s", "D", "C", `const { ${API.join(", ")} } = D;\n${code}`)(s, D, C);
   }));
   D.build(path.join(out, "patterns.pptx")).catch((e) => { failed++; console.error("✗ 頁型片段 —", e.message); });
+});
+
+step("svgPath 與方塊頁檢查", () => {
+  const { makeDeck } = require(path.join(SK, "scripts", "lib.js"));
+  const D = makeDeck({ title: "t" }), got = [];
+  D.svgPath({ addShape: (_, o) => got.push(o) }, "M10 10h20v20q-10 10 -20 0z M50,50 L60 60", "1E6FBA", { x: 1, y: 1, scale: 0.1 });
+  const p = got[0].points;
+  if (p.length !== 7 || !p[0].moveTo || !p[3].curve || !p[4].close || !p[5].moveTo) throw new Error("svgPath 解析結果不對：" + JSON.stringify(p));
+  let threw = false; try { D.svgPath({ addShape() {} }, "M0 0 A5 5 0 0 1 9 9", "1E6FBA"); } catch { threw = true; }
+  if (!threw) throw new Error("svgPath 遇到不支援的指令應該報錯");
+  const B = makeDeck({ title: "t" }); B.lint.notes = B.lint.takeaway = false;
+  for (let i = 0; i < 3; i++) B.page((n) => B.card(B.head(n, { kicker: "k", title: "t" }), 1, 2, 3, 1));
+  const warn = console.warn; console.warn = () => {};
+  B.build(path.join(out, "boxes.pptx")).finally(() => { console.warn = warn; });
+  if (!B.warnings.some((w) => w.includes("連續 3 頁"))) throw new Error("連續三頁方塊沒有警告");
 });
 
 let hasPW = true;
