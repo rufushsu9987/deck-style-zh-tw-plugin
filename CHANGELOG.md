@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0 — 2026-12-28
+
+- 移除 1.5.0 的 3D 算圖封面：`cover()` 的 `render`、`labels` 參數、`scripts/render_cover.py`、內建 3D 背景與範例都拿掉。封面回到 10 種夜景主視覺（`art`），全部可以在 PowerPoint 裡改。
+
 ## 1.5.0 — 2026-12-28
 
 - 新增 3D 算圖封面：`cover()` 的 `render` 用一張 3D 場景當滿版背景，標題與標籤仍是可以編輯的文字。`scripts/render_cover.py` 用 Blender（或 `pip install bpy`）算 7 種場景：關卡、玻璃層、核心、玻璃柱、階梯、光環、稜鏡。內建 6 張算好的背景，數量相同時不用裝 Blender，用 `labels` 換字即可。範例見 `templates/example_covers3d.js`。

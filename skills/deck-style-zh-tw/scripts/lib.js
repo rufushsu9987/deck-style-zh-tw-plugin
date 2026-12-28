@@ -273,33 +273,8 @@ function helpers(D) {
   // 封面：深藍底。title 用 \n 分兩行（第二行淺藍）
   //   art：跟著內容走的主視覺 { kind, … }，見 covers.js；右側型是左文右圖，橫幅型是上文下圖
   //   image：自己的 PNG（放右側）；兩者都沒給時用章節名稱畫一條路；art: false 只放文字
-  // 3D 封面：背景是算好的圖，標題與標籤是疊上去、可以編輯的文字
-  //   render：render_cover.py 產生的圖，或內建背景名稱（templates/art/3d/ 底下）；labels：換掉標籤文字，順序與場景相同
-  function cover3d(s, o) {
-    const preset = path.join(__dirname, "..", "templates", "art", "3d", o.render + ".jpg");
-    const file = !/[\\/.]/.test(o.render) && fs.existsSync(preset) ? preset : imgPath(o.render), side = file.replace(/\.[^.]+$/, "") + ".labels.json";
-    const L = fs.existsSync(side) ? JSON.parse(fs.readFileSync(side, "utf8")).labels : [];
-    if (o.labels && o.labels.length !== L.length) throw new Error(`cover 的 labels 有 ${o.labels.length} 個，這張 3D 背景有 ${L.length} 個位置（${L.map((l) => l.text).join("、") || "找不到 .labels.json"}）`);
-    s.addImage({ path: file, x: 0, y: 0, w: W, h: H, altText: o.imageAlt || "封面 3D 場景" });
-    L.forEach((l, i) => {
-      const t = o.labels ? o.labels[i] : l.text, fs_ = Math.round(Math.max(10.5, Math.min(26, 13 * l.scale)) * 2) / 2, w = strW(t, fs_) + 0.3, h = fs_ / 72 * 1.5;
-      const x = Math.min(W - w - 0.05, l.x * W - (l.align === "left" ? 0.05 : w / 2));
-      if (t) T(s, t, x, l.y * H - h / 2, w, h, { fontSize: fs_, bold: true, color: { orange: "FFB48A", mist: C.mist }[l.tone] || "FFFFFF", align: l.align === "left" ? "left" : "center", valign: "middle", lint: false });
-    });
-    const X = 0.82, TW = 5.55, [ta, tb] = String(o.title).split("\n"), hot = ["8CC8FF", "FFAA7A"]; let k = 0;
-    if (o.org) T(s, o.org, X, 0.62, TW, 0.3, { fontSize: 12.5, color: C.mist, valign: "middle" });
-    T(s, [ta, tb].filter(Boolean).map((t, i, a) => ({ text: t, options: { color: "FFFFFF", breakLine: i < a.length - 1 } })), X, 1.25, TW, tb ? 1.6 : 0.9, { fontSize: fitSize([ta, tb || ""], TW, 38, 24), bold: true, valign: "top", lineSpacingMultiple: 1.08, lint: false });
-    // 副標：一句話，{第一個重點} 用藍、{第二個重點} 用橘，呼應場景的兩種光
-    const sub = String(o.sub || "").split("\n"), plain = sub.map((l) => l.replace(/[{}]/g, ""));
-    if (o.sub) T(s, sub.flatMap((l, i) => l.split(/(\{[^}]*\})/).filter(Boolean).map((p, j, a) => ({ text: p.replace(/[{}]/g, ""), options: { color: p[0] === "{" ? hot[k++ % 2] : "D5DEEC", breakLine: j === a.length - 1 && i < sub.length - 1 } }))),
-      X, tb ? 3.05 : 2.3, TW, 0.42 * sub.length, { fontSize: fitSize(plain, TW, 17, 12), valign: "top", lineSpacingMultiple: 1.25, lint: false });
-    const meta = (o.meta || []).map((m) => Array.isArray(m) ? m.join(" ") : m).join("　|　");
-    if (meta) T(s, meta, X, 6.55, TW, 0.3, { fontSize: fitSize([meta], TW, 11, 9), color: C.mist, valign: "middle", lint: false });
-    return s;
-  }
   function cover(n, o) {
     const s = track(pres.addSlide({ masterName: "DARK", sectionTitle: D.slides[n - 1].section }), "cover");
-    if (o.render) return cover3d(s, o);
     const art = o.art === false || o.image ? null : o.art || coverArt.autoArt();
     const wide = art && coverArt.layoutOf(art) === "wide", side = o.image || (art && !wide);
     if (art) coverArt.draw(s, art);                    // 先畫圖，文字疊在上面
